@@ -1,0 +1,18 @@
+{% extends "restaurant/base.html" %}
+{% block title %}Manage menu · {{ RESTAURANT_NAME }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="page-head"><div><h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Menu</h1><p>Add dishes, change prices, or hide items that are off today.</p></div><a class="btn gold" href="{% url 'menu_new' %}">Add dish</a></div>
+  <div class="panel table-scroll"><table class="t">
+    <thead><tr><th></th><th>Dish</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead>
+    <tbody>{% for m in items %}
+      <tr><td style="font-size:1.6rem">{{ m.image_emoji }}</td>
+        <td><b>{{ m.item_name }}</b><br><small class="muted">{{ m.description|truncatechars:70 }}</small></td>
+        <td>{{ m.get_category_display }}</td><td>{{ CUR }}{{ m.price|floatformat:0 }}</td>
+        <td>{% if m.inventory %}{% if m.inventory.is_low %}<span class="pill low">{{ m.inventory.stock_level }}</span>{% else %}{{ m.inventory.stock_level }}{% endif %}{% else %}<span class="muted">Not tracked</span>{% endif %}</td>
+        <td>{% if m.is_available %}<span class="pill ok">On menu</span>{% else %}<span class="pill cancelled">Hidden</span>{% endif %}</td>
+        <td style="white-space:nowrap"><a class="btn ghost sm" href="{% url 'menu_edit' m.pk %}">Edit</a>
+          <form method="post" action="{% url 'menu_delete' m.pk %}" style="display:inline" onsubmit="return confirm('Remove {{ m.item_name|escapejs }} from the menu?')">{% csrf_token %}<button class="btn danger sm">Remove</button></form></td></tr>
+    {% endfor %}</tbody></table></div>
+</div>
+{% endblock %}

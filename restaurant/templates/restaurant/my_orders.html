@@ -1,0 +1,28 @@
+{% extends "restaurant/base.html" %}
+{% block title %}My orders · {{ RESTAURANT_NAME }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="page-head"><div><h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">My orders</h1><p>Status updates here automatically while the kitchen works.</p></div><a class="btn gold" href="{% url 'menu' %}">Order more</a></div>
+  {% if not orders %}
+    <div class="empty"><strong>No orders yet</strong>Your orders will appear here once you place one. <a href="{% url 'menu' %}">Browse the menu</a></div>
+  {% endif %}
+  <div class="board">
+  {% for o in orders %}
+    <article class="ticket" data-track="{{ o.pk }}" data-status="{{ o.status }}">
+      <header><b>Order #{{ o.pk }}</b><span class="pill {{ o.status }}">{{ o.get_status_display }}</span></header>
+      <p class="muted" style="font-size:.85rem;margin-bottom:6px">{{ o.order_date|date:"D d M, h:i A" }} · {{ o.get_order_type_display }}{% if o.table %} · Table {{ o.table.table_number }}{% endif %}</p>
+      <ul>{% for i in o.items.all %}<li><span>{{ i.quantity }} × {{ i.item.item_name }}</span><span>{{ CUR }}{{ i.line_total|floatformat:0 }}</span></li>{% endfor %}</ul>
+      <div class="tot"><span>Subtotal</span><span>{{ CUR }}{{ o.total_amount|floatformat:2 }}</span></div>
+      {% if o.status != 'cancelled' %}
+        <div class="progress"><i style="width:{{ o.progress_pct }}%"></i></div>
+        <div class="steps">{% for s in flow %}<span class="{% if s == o.status %}done{% endif %}">{{ s|capfirst }}</span>{% endfor %}</div>
+      {% endif %}
+      {% if o.status == 'pending' or o.status == 'preparing' %}
+        <div class="acts" style="margin-top:12px"><a class="btn ghost sm" href="{% url 'order_edit' o.pk %}">Change order</a><button class="btn danger sm" data-cancel-order="{{ o.pk }}">Cancel</button></div>
+      {% endif %}
+    </article>
+  {% endfor %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'restaurant/js/staff.js' %}"></script>{% endblock %}

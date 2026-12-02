@@ -1,0 +1,15 @@
+{% extends "restaurant/base.html" %}
+{% block title %}Create account · {{ RESTAURANT_NAME }}{% endblock %}
+{% block content %}
+<div class="narrow auth"><div class="panel">
+  <h1 style="font-size:2rem">Create your account</h1>
+  <form method="post" novalidate>{% csrf_token %}
+    {% for f in form %}
+      <div class="field"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}
+        {% if f.help_text %}<div class="help">{{ f.help_text|safe }}</div>{% endif %}{{ f.errors }}</div>
+    {% endfor %}
+    <button class="btn gold block">Create account</button>
+  </form>
+  <p style="margin:16px 0 0">Already registered? <a href="{% url 'login' %}">Sign in</a></p>
+</div></div>
+{% endblock %}

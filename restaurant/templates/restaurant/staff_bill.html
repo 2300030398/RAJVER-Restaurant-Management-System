@@ -1,0 +1,30 @@
+{% extends "restaurant/base.html" %}
+{% block title %}Bill #{{ order.pk }} · {{ RESTAURANT_NAME }}{% endblock %}
+{% block content %}
+<div class="wrap" style="padding-top:32px">
+  <div class="invoice">
+    <h2>{{ RESTAURANT_NAME }}</h2><div class="c">Tax invoice · Order #{{ order.pk }}{% if bill %} · Bill #{{ bill.pk }}{% endif %}<br>{{ order.order_date|date:"d M Y, h:i A" }}{% if order.table %} · Table {{ order.table.table_number }}{% endif %}{% if order.customer %} · {{ order.customer }}{% endif %}</div>
+    <table><thead><tr><th style="text-align:left">Item</th><th>Qty</th><th>Amount</th></tr></thead><tbody>
+      {% for i in items %}<tr><td>{{ i.item.item_name }}</td><td style="text-align:center">{{ i.quantity }}</td><td>{{ CUR }}{{ i.line_total|floatformat:2 }}</td></tr>{% endfor %}
+      {% if bill %}
+        <tr class="sum"><td colspan="2">Subtotal</td><td>{{ CUR }}{{ bill.subtotal }}</td></tr>
+        {% if bill.discount %}<tr><td colspan="2">Discount</td><td>−{{ CUR }}{{ bill.discount }}</td></tr>{% endif %}
+        <tr><td colspan="2">GST ({{ tax_pct }}%)</td><td>{{ CUR }}{{ bill.tax }}</td></tr>
+        <tr class="grand"><td colspan="2">Total</td><td>{{ CUR }}{{ bill.amount }}</td></tr>
+        <tr><td colspan="3" class="muted" style="padding-top:12px;text-align:center">Paid by {{ bill.get_payment_method_display }}. Thank you for dining with us.</td></tr>
+      {% else %}
+        <tr class="sum"><td colspan="2">Subtotal</td><td>{{ CUR }}{{ order.total_amount }}</td></tr>
+      {% endif %}</tbody></table>
+  </div>
+  <div class="invoice no-print" style="margin-top:18px">
+    {% if bill %}<button class="btn gold block" onclick="window.print()">Print bill</button><p style="margin:12px 0 0;text-align:center"><a href="{% url 'staff_orders' %}">Back to kitchen board</a></p>
+    {% elif order.status == 'cancelled' %}<p class="muted" style="margin:0">This order was cancelled and can't be billed.</p>
+    {% else %}
+    <form method="post">{% csrf_token %}
+      <div class="row two"><div class="field"><label for="discount">Discount %</label><input id="discount" name="discount" type="number" min="0" max="100" step="0.5" value="0"></div>
+        <div class="field"><label for="method">Payment</label><select id="method" name="method"><option value="cash">Cash</option><option value="card">Card</option><option value="upi">UPI</option></select></div></div>
+      <button class="btn gold block">Generate bill and mark paid</button></form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

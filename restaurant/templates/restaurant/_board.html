@@ -1,0 +1,24 @@
+{% for col in columns %}
+<section class="col">
+  <h3>{{ col.label }} <span>{{ col.orders|length }}</span></h3>
+  {% for o in col.orders %}
+  <article class="ticket">
+    <header><b>#{{ o.pk }}{% if o.table %} · {{ o.table.table_number }}{% elif o.order_type == 'takeaway' %} · Takeaway{% endif %}</b><small class="muted">{{ o.order_date|date:"h:i A" }}</small></header>
+    {% if o.customer %}<p class="muted" style="font-size:.85rem;margin-bottom:6px">{{ o.customer }}</p>{% endif %}
+    <ul>{% for i in o.items.all %}<li><span>{{ i.quantity }} × {{ i.item.item_name }}</span></li>{% endfor %}</ul>
+    {% if o.notes %}<p style="font-size:.85rem;background:#FFF6DD;padding:4px 8px;border-radius:6px">📝 {{ o.notes }}</p>{% endif %}
+    <div class="tot"><span>Subtotal</span><span>{{ CUR }}{{ o.total_amount|floatformat:0 }}</span></div>
+    <div class="acts" style="margin-top:10px">
+      {% if o.status == 'pending' %}<button class="btn sm" data-id="{{ o.pk }}" data-status="preparing">Start cooking</button>
+      {% elif o.status == 'preparing' %}<button class="btn sm" data-id="{{ o.pk }}" data-status="ready">Mark ready</button>
+      {% elif o.status == 'ready' %}<button class="btn sm" data-id="{{ o.pk }}" data-status="served">Mark served</button>
+      {% elif o.status == 'served' %}<a class="btn gold sm" href="{% url 'staff_bill' o.pk %}">Generate bill</a>{% endif %}
+      {% if o.status == 'pending' or o.status == 'preparing' %}
+        <a class="btn ghost sm" href="{% url 'staff_pos' %}?edit={{ o.pk }}">Edit</a>
+        <button class="btn danger sm" data-id="{{ o.pk }}" data-status="cancelled" onclick="return confirm('Cancel order #{{ o.pk }}?')">Cancel</button>
+      {% endif %}
+    </div>
+  </article>
+  {% empty %}<div class="empty" style="padding:22px 10px">Nothing {{ col.label|lower }}</div>{% endfor %}
+</section>
+{% endfor %}

@@ -1,0 +1,67 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf" content="{{ csrf_token }}">
+  <title>{% block title %}{{ RESTAURANT_NAME }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Yatra+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'restaurant/css/app.css' %}">
+</head>
+<body data-cur="{{ CUR }}">
+{% with url=request.resolver_match.url_name %}
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="{% url 'home' %}">Saffron <i>&amp;</i> Co.</a>
+    <nav class="nav" aria-label="Main">
+      {% if is_staff_role %}
+        <a href="{% url 'staff_orders' %}" class="{% if url == 'staff_orders' %}on{% endif %}">Kitchen board</a>
+        <a href="{% url 'staff_pos' %}" class="{% if url == 'staff_pos' %}on{% endif %}">New order</a>
+        <a href="{% url 'staff_reservations' %}" class="{% if url == 'staff_reservations' %}on{% endif %}">Reservations</a>
+        <a href="{% url 'staff_inventory' %}" class="{% if url == 'staff_inventory' %}on{% endif %}">Inventory{% if low_stock_count %}<span class="badge">{{ low_stock_count }}</span>{% endif %}</a>
+        <a href="{% url 'staff_exit_scanner' %}" class="{% if url == 'staff_exit_scanner' %}on{% endif %}">Exit scanner</a>
+        {% if role == 'manager' %}<span class="sep"></span>
+        <a href="{% url 'manager_menu' %}" class="{% if url == 'manager_menu' or url == 'menu_new' or url == 'menu_edit' %}on{% endif %}">Menu</a>
+        <a href="{% url 'manager_reports' %}" class="{% if url == 'manager_reports' %}on{% endif %}">Reports</a>{% endif %}
+      {% else %}
+        <a href="{% url 'home' %}" class="{% if url == 'home' %}on{% endif %}">Home</a>
+        <a href="{% url 'menu' %}" class="{% if url == 'menu' %}on{% endif %}">Menu</a>
+        <a href="{% url 'meal_planner' %}" class="{% if url == 'meal_planner' %}on{% endif %}">Meal planner</a>
+        <a href="{% url 'my_reservations' %}" class="{% if url == 'my_reservations' %}on{% endif %}">Book a table</a>
+        {% if user.is_authenticated %}<a href="{% url 'my_orders' %}" class="{% if url == 'my_orders' %}on{% endif %}">My orders</a><a href="{% url 'customer_profile' %}" class="{% if url == 'customer_profile' %}on{% endif %}">My profile</a>{% endif %}
+      {% endif %}
+    </nav>
+    <div class="who">
+      {% if user.is_authenticated %}
+        <span class="uname">{{ user.first_name|default:user.username }}</span><span class="role-chip">{{ role }}</span>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn ghost sm" style="color:#fff;border-color:rgba(255,255,255,.3)">Sign out</button></form>
+      {% else %}
+        <a class="btn gold sm" href="{% url 'login' %}">Sign in</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+{% endwith %}
+{% if messages %}<div class="wrap flash" role="status">{% for m in messages %}<div class="{{ m.tags }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+<main>{% block content %}{% endblock %}</main>
+{% block footer %}<footer><div class="wrap">{{ RESTAURANT_NAME }} · open daily · Restaurant Management System — 3-tier Django application with Gemini AI</div></footer>{% endblock %}
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+{% if not is_staff_role %}
+<button class="chat-fab" id="chat-fab" aria-label="Ask the AI concierge">💬</button>
+<section class="chat-panel" id="chat-panel" aria-label="AI concierge">
+  <header><b>Ask our concierge</b><button data-close aria-label="Close">×</button></header>
+  <div class="chat-log" aria-live="polite"></div>
+  <div class="chat-sugg">
+    <button class="chip" data-q="What's good for vegetarians?">Vegetarian picks</button>
+    <button class="chip" data-q="Something spicy please">Spicy</button>
+    <button class="chip" data-q="What are your timings?">Timings</button>
+  </div>
+  <form><input type="text" maxlength="600" placeholder="Ask about dishes, spice, timings…" aria-label="Your message"><button class="btn sm">Send</button></form>
+</section>
+{% endif %}
+<script src="{% static 'restaurant/js/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body></html>

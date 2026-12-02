@@ -1,0 +1,16 @@
+{% extends "restaurant/base.html" %}
+{% block title %}Sign in · {{ RESTAURANT_NAME }}{% endblock %}
+{% block content %}
+<div class="narrow auth"><div class="panel">
+  <h1 style="font-size:2rem">Sign in</h1>
+  <form method="post">{% csrf_token %}
+    {% if form.errors %}<div class="alert">That username and password don't match. Check both and try again.</div>{% endif %}
+    <div class="field"><label for="id_username">Username</label><input id="id_username" name="username" autofocus autocomplete="username" required></div>
+    <div class="field"><label for="id_password">Password</label><input id="id_password" type="password" name="password" autocomplete="current-password" required></div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn gold block">Sign in</button>
+  </form>
+  <p style="margin:16px 0 0">New here? <a href="{% url 'register' %}">Create an account</a></p>
+  {% if debug_demo %}<div class="demo-creds"><b>Demo logins</b><br>Customer: customer / customer123<br>Staff: staff / staff123<br>Manager: manager / manager123</div>{% endif %}
+</div></div>
+{% endblock %}

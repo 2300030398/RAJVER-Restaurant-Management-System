@@ -1,0 +1,21 @@
+{% extends "restaurant/base.html" %}
+{% block title %}Inventory · {{ RESTAURANT_NAME }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="page-head"><div><h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Inventory</h1><p>Stock drops automatically when orders are placed and returns when they're cancelled.</p></div></div>
+  <div class="grid2">
+    <div class="panel table-scroll"><table class="t">
+      <thead><tr><th>Item</th><th>Stock</th><th>Level</th><th>Status</th><th>Adjust</th></tr></thead>
+      <tbody>{% for i in rows %}
+        <tr><td><b>{{ i.name }}</b>{% if not i.item %}<br><small class="muted">Ingredient</small>{% endif %}</td>
+          <td>{{ i.stock_level }} {{ i.unit }}</td>
+          <td><div class="stockbar {% if i.is_low %}low{% endif %}"><i style="width:{% widthratio i.stock_level 100 100 %}%"></i></div></td>
+          <td>{% if i.is_low %}<span class="pill low">Low · alert at {{ i.low_stock_threshold }}</span>{% else %}<span class="pill ok">In stock</span>{% endif %}</td>
+          <td><form class="inline-adj" data-stock-form="{{ i.pk }}"><input name="delta" type="number" placeholder="+/−" aria-label="Add or remove"><input name="level" type="number" min="0" placeholder="Set to" aria-label="Set exact"><button class="btn sm">Save</button></form></td></tr>
+      {% empty %}<tr><td colspan="5"><div class="empty">No stock items yet.</div></td></tr>{% endfor %}</tbody></table></div>
+    <div class="panel"><h3>Add stock item</h3>
+      <form method="post">{% csrf_token %}{% for f in form %}<div class="field"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{{ f.errors }}</div>{% endfor %}<button class="btn gold block">Add item</button></form></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'restaurant/js/staff.js' %}"></script>{% endblock %}

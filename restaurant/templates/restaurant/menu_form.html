@@ -1,0 +1,21 @@
+{% extends "restaurant/base.html" %}
+{% block title %}{% if item %}Edit {{ item.item_name }}{% else %}Add dish{% endif %} · {{ RESTAURANT_NAME }}{% endblock %}
+{% block content %}
+<div class="narrow" style="padding-top:20px">
+  <div class="page-head"><h1 style="font-size:2.2rem">{% if item %}Edit dish{% else %}Add a dish{% endif %}</h1></div>
+  <div class="panel"><form method="post">{% csrf_token %}
+    {% for f in form %}
+      {% if f.name == 'description' %}
+        <div class="field"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{{ f.errors }}
+          <button type="button" class="btn ghost sm" id="ai-desc" style="margin-top:8px">Write with AI</button></div>
+      {% elif f.field.widget.input_type == 'checkbox' %}
+        <div class="field"><label style="display:flex;align-items:center;margin:0">{{ f }} {{ f.label }}</label>{{ f.errors }}</div>
+      {% else %}
+        <div class="field"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% if f.help_text %}<div class="help">{{ f.help_text }}</div>{% endif %}{{ f.errors }}</div>
+      {% endif %}
+    {% endfor %}
+    <div style="display:flex;gap:10px"><button class="btn gold">Save dish</button><a class="btn ghost" href="{% url 'manager_menu' %}">Cancel</a></div>
+  </form></div>
+</div>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'restaurant/js/manager.js' %}"></script>{% endblock %}

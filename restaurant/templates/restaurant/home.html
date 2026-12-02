@@ -1,0 +1,43 @@
+{% extends "restaurant/base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Slow-cooked classics, ordered in seconds.</h1>
+      <p class="lead">Dum biryani, charred tikka and dal that simmers overnight. Browse the menu, reserve a table, or tell our AI what you're craving and let it plan the meal.</p>
+      <div class="cta">
+        <a class="btn gold" href="{% url 'menu' %}">Order now</a>
+        <a class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.35)" href="{% url 'my_reservations' %}">Reserve a table</a>
+      </div>
+    </div>
+    <div class="crave" data-recommender>
+      <h2>What are you craving?</h2>
+      <p class="muted" style="margin:0">Describe your mood in a few words. We'll pick from today's menu.</p>
+      <form>
+        <input name="mood" maxlength="200" placeholder="e.g. something creamy and comforting" aria-label="What are you craving?">
+        <button class="btn gold" type="submit">Suggest</button>
+      </form>
+      <div class="chips">
+        <button type="button" class="chip" data-pref="diet:veg">Vegetarian</button>
+        <button type="button" class="chip" data-pref="spice:mild">Mild</button>
+        <button type="button" class="chip" data-pref="spice:hot">Bring the heat</button>
+      </div>
+      <div data-picks aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="page-head"><div><h2>Tonight's signatures</h2><p>The dishes our kitchen is proudest of.</p></div><a class="btn ghost sm" href="{% url 'menu' %}">See the full menu</a></div>
+  <div class="signature">
+    {% for m in featured %}
+    <div class="sig"><span class="em">{{ m.image_emoji }}</span><div><b>{{ m.item_name }}</b><span>{{ CUR }}{{ m.price|floatformat:0 }} · {{ m.description|truncatechars:60 }}</span></div></div>
+    {% endfor %}
+  </div>
+  <div class="feature-row">
+    <div><h3>Reserve in seconds</h3><p>Pick a date and party size, see free slots instantly, and get a confirmed table.</p></div>
+    <div><h3>Watch your order</h3><p>Follow it from pending to served, and change it while the kitchen hasn't finished.</p></div>
+    <div><h3>Ask the concierge</h3><p>Allergies, spice level, pairings. The chat bubble knows today's menu.</p></div>
+  </div>
+</div>
+{% endblock %}

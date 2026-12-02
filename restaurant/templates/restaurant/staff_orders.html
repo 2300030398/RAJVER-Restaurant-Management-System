@@ -1,0 +1,20 @@
+{% extends "restaurant/base.html" %}
+{% load humanize %}
+{% block title %}Kitchen board · {{ RESTAURANT_NAME }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="page-head"><div><h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Kitchen board</h1><p>Refreshes every 15 seconds.</p></div><a class="btn gold" href="{% url 'staff_pos' %}">New order</a></div>
+  {% if low %}<div class="alert"><b>Low stock:</b> {% for i in low|slice:":5" %}{{ i.name }} ({{ i.stock_level }}){% if not forloop.last %}, {% endif %}{% endfor %}{% if low|length > 5 %} and {{ low|length|add:"-5" }} more{% endif %}. <a href="{% url 'staff_inventory' %}">Update stock</a></div>{% endif %}
+  <div class="kpis">
+    <div class="kpi"><b>{{ CUR }}{{ stats.revenue|floatformat:0|intcomma }}</b><span>Collected today</span></div>
+    <div class="kpi"><b>{{ stats.paid_orders }}</b><span>Orders paid today</span></div>
+    <div class="kpi"><b>{{ CUR }}{{ stats.avg_order|floatformat:0|intcomma }}</b><span>Average bill</span></div>
+    <div class="kpi"><b>{{ stats.open_orders }}</b><span>Open orders</span></div>
+  </div>
+  <div class="board" id="board">{% include "restaurant/_board.html" %}</div>
+  <div class="panel" style="margin-top:28px"><h3>Tables</h3>
+    <div class="tablemap">{% for t in tables %}<div class="tbl {{ t.status }}"><b>{{ t.table_number }}</b>{{ t.capacity }} seats<br>{{ t.get_status_display }}</div>{% endfor %}</div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'restaurant/js/staff.js' %}"></script>{% endblock %}

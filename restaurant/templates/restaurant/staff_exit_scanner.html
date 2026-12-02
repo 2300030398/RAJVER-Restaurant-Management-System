@@ -1,0 +1,14 @@
+{% extends "restaurant/base.html" %}
+{% block title %}Exit pass verification · {{ RESTAURANT_NAME }}{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="page-head"><div><h1>Exit pass verification</h1><p>Scan the customer's QR with a device camera, then paste its token below.</p></div></div>
+  <div class="panel">
+    <form method="post" action="{% url 'staff_exit_verify' %}">{% csrf_token %}
+      <div class="field"><label for="token">Exit QR token</label><input id="token" name="token" required autocomplete="off" placeholder="Paste the scanned QR code value"></div>
+      <button class="btn gold block">Verify pass</button>
+    </form>
+    <p class="help" style="margin-top:14px">A valid pass is accepted once only and must belong to a paid order. This application records authorization; a physical door needs a separately installed and configured door controller.</p>
+  </div>
+</div>
+{% endblock %}

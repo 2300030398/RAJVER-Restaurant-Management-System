@@ -1,0 +1,42 @@
+{% extends "restaurant/base.html" %}
+{% block title %}Book a table · {{ RESTAURANT_NAME }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="page-head"><div><h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Book a table</h1><p>Pick a date and party size, then choose a free time.</p></div></div>
+  <div class="grid2">
+    <div class="panel" data-slots>
+      <h3>New reservation</h3>
+      <form method="post">{% csrf_token %}
+        <div class="row two">
+          <div class="field"><label for="date">Date</label><input id="date" name="date" type="date" min="{{ today }}" value="{{ today }}"></div>
+          <div class="field"><label for="guests">Guests</label><input id="guests" name="guests" type="number" min="1" max="20" value="{{ post.guests|default:2 }}"></div>
+        </div>
+        <label>Available times</label>
+        <div class="slots"><span class="muted">Pick a date to see free times.</span></div>
+        <div class="field"><label for="when">Selected time</label><input id="when" name="when" type="datetime-local" required value="{{ post.when }}"><div class="help">Choose a chip above, or type your own time.</div></div>
+        <div class="field"><label for="notes">Occasion or notes</label><input id="notes" name="notes" maxlength="200" placeholder="Birthday, high chair, window seat…"></div>
+        <button class="btn gold block">Confirm reservation</button>
+      </form>
+    </div>
+    <div>
+      <div class="panel"><h3>Your upcoming bookings</h3>
+        {% for r in upcoming %}
+        <div class="res">
+          <div class="when">{{ r.reservation_date_time|date:"D d M" }}<small>{{ r.reservation_date_time|date:"h:i A" }}</small></div>
+          <div class="info"><b>Table {{ r.table.table_number }}</b> · {{ r.number_of_guests }} guests<br><span class="pill {{ r.status }}">{{ r.get_status_display }}</span></div>
+          {% if r.status == 'confirmed' %}
+          <form method="post" action="{% url 'reservation_cancel' r.pk %}" onsubmit="return confirm('Cancel this reservation?')">{% csrf_token %}<button class="btn danger sm">Cancel</button></form>
+          <details class="edit"><summary>Change time</summary>
+            <form method="post" action="{% url 'reservation_edit' r.pk %}">{% csrf_token %}
+              <div><label>New time</label><input name="when" type="datetime-local" required value="{{ r.reservation_date_time|date:'Y-m-d\TH:i' }}"></div>
+              <div><label>Guests</label><input name="guests" type="number" min="1" max="20" value="{{ r.number_of_guests }}"></div>
+              <button class="btn sm">Save</button></form></details>
+          {% endif %}
+        </div>
+        {% empty %}<div class="empty"><strong>Nothing booked</strong>Your confirmed tables will show up here.</div>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'restaurant/js/staff.js' %}"></script>{% endblock %}

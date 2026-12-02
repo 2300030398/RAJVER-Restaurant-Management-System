@@ -1,0 +1,42 @@
+{% extends "restaurant/base.html" %}
+{% load humanize %}
+{% block title %}Reports · {{ RESTAURANT_NAME }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="page-head"><div><h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Sales &amp; insights</h1><p>Paid orders only. Charts cover the last 7 and 30 days.</p></div></div>
+  <div class="kpis">
+    <div class="kpi"><b>{{ CUR }}{{ stats.revenue|floatformat:0|intcomma }}</b><span>Revenue today</span></div>
+    <div class="kpi"><b>{{ CUR }}{{ week_total|floatformat:0|intcomma }}</b><span>Revenue, last 7 days</span></div>
+    <div class="kpi"><b>{{ stats.paid_orders }}</b><span>Orders paid today</span></div>
+    <div class="kpi"><b>{{ CUR }}{{ stats.avg_order|floatformat:0|intcomma }}</b><span>Average bill today</span></div>
+    <div class="kpi"><b>{{ CUR }}{{ stats.monthly_revenue|floatformat:0|intcomma }}</b><span>Monthly sales</span></div>
+    <div class="kpi"><b>{{ stats.total_orders }}</b><span>Total orders</span></div>
+    <div class="kpi"><b>{{ stats.completed_orders }}</b><span>Completed orders</span></div>
+    <div class="kpi"><b>{{ stats.pending_orders }}</b><span>Pending orders</span></div>
+    <div class="kpi"><b>{{ stats.cancelled_orders }}</b><span>Cancelled orders</span></div>
+    <div class="kpi"><b>{{ stats.customer_visits }}</b><span>Customers served</span></div>
+    <div class="kpi"><b>{% if stats.peak_hour != None %}{{ stats.peak_hour }}:00{% else %}—{% endif %}</b><span>Peak order hour</span></div>
+  </div>
+  <div class="panel insight-box" style="margin-bottom:22px">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h3 style="margin:0">AI business insights</h3><button class="btn gold sm" id="get-insights">Analyse my sales</button></div>
+    <div class="insight" id="insights" aria-live="polite" style="margin-top:12px"><span class="muted">Get a plain-language read on sales, best sellers and what to restock.</span></div>
+    <div class="src" id="insight-src"></div>
+  </div>
+  <div class="panel insight-box" style="margin-bottom:22px">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+      <div><h3 style="margin:0">AI sales forecast · next 7 days</h3><p class="muted">A trend-based estimate from the last 30 days of paid sales.</p></div>
+      <button class="btn gold sm" id="get-forecast">Generate forecast</button>
+    </div>
+    <div id="forecast-summary" class="insight" aria-live="polite" style="margin-top:12px">Forecast is calculated from recorded revenue; Gemini adds a plain-language explanation when configured.</div>
+    <div id="forecast-values" class="hbar-list"></div>
+    <div class="src" id="forecast-src"></div>
+  </div>
+  <div class="grid2">
+    <div class="panel chart"><h3>Revenue, last 7 days</h3><div id="chart-daily"></div></div>
+    <div class="panel"><h3>Most ordered dishes (30 days)</h3><div id="chart-popular"></div></div>
+  </div>
+  <div class="panel" style="margin-top:22px"><h3>Revenue by category (30 days)</h3><div id="chart-cat"></div></div>
+</div>
+{{ data|json_script:"report-data" }}
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'restaurant/js/manager.js' %}"></script>{% endblock %}

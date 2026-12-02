@@ -1,0 +1,43 @@
+{% extends "restaurant/base.html" %}
+{% block title %}Reservations · {{ RESTAURANT_NAME }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="page-head"><div><h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Reservations</h1><p>{{ day|date:"l, d F Y" }}</p></div>
+    <div class="acts" style="display:flex;gap:8px"><a class="btn ghost sm" href="?date={{ prev|date:'Y-m-d' }}">Previous day</a><a class="btn ghost sm" href="?date={{ today|date:'Y-m-d' }}">Today</a><a class="btn ghost sm" href="?date={{ next|date:'Y-m-d' }}">Next day</a></div></div>
+  <div class="grid2">
+    <div class="panel"><h3>Bookings</h3>
+      {% for r in items %}
+      <div class="res">
+        <div class="when">{{ r.reservation_date_time|date:"h:i A" }}<small>Table {{ r.table.table_number }}</small></div>
+        <div class="info"><b>{{ r.customer.full_name }}</b> · {{ r.number_of_guests }} guests{% if r.customer.phone_number %} · {{ r.customer.phone_number }}{% endif %}<br>
+          <span class="pill {{ r.status }}">{{ r.get_status_display }}</span>{% if r.notes %} <small class="muted">{{ r.notes }}</small>{% endif %}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          {% if r.status == 'confirmed' %}
+            <form method="post" action="{% url 'reservation_status' r.pk %}">{% csrf_token %}<input type="hidden" name="status" value="seated"><button class="btn sm">Seat</button></form>
+            <form method="post" action="{% url 'reservation_cancel' r.pk %}" onsubmit="return confirm('Cancel this reservation?')">{% csrf_token %}<button class="btn danger sm">Cancel</button></form>
+          {% elif r.status == 'seated' %}
+            <form method="post" action="{% url 'reservation_status' r.pk %}">{% csrf_token %}<input type="hidden" name="status" value="completed"><button class="btn sm">Complete</button></form>
+          {% endif %}
+        </div>
+        {% if r.status == 'confirmed' %}<details class="edit"><summary>Change time or party size</summary>
+          <form method="post" action="{% url 'reservation_edit' r.pk %}">{% csrf_token %}
+            <div><label>New time</label><input name="when" type="datetime-local" required value="{{ r.reservation_date_time|date:'Y-m-d\TH:i' }}"></div>
+            <div><label>Guests</label><input name="guests" type="number" min="1" max="20" value="{{ r.number_of_guests }}"></div><button class="btn sm">Save</button></form></details>{% endif %}
+      </div>
+      {% empty %}<div class="empty"><strong>No bookings this day</strong>Add a walk-in or phone booking on the right.</div>{% endfor %}
+    </div>
+    <div class="panel" data-slots><h3>Book for a guest</h3>
+      <form method="post">{% csrf_token %}
+        <div class="row two"><div class="field"><label for="name">Guest name</label><input id="name" name="name" required maxlength="50"></div>
+          <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" maxlength="20"></div></div>
+        <div class="row two"><div class="field"><label>Date</label><input name="date" type="date" min="{{ today|date:'Y-m-d' }}" value="{{ day|date:'Y-m-d' }}"></div>
+          <div class="field"><label>Guests</label><input name="guests" type="number" min="1" max="20" value="2"></div></div>
+        <label>Available times</label><div class="slots"><span class="muted">Pick a date to see free times.</span></div>
+        <div class="field"><label for="when">Selected time</label><input id="when" name="when" type="datetime-local" required></div>
+        <div class="field"><label for="notes">Notes</label><input id="notes" name="notes" maxlength="200"></div>
+        <button class="btn gold block">Book table</button>
+      </form></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'restaurant/js/staff.js' %}"></script>{% endblock %}

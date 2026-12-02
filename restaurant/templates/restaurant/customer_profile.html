@@ -1,0 +1,35 @@
+{% extends "restaurant/base.html" %}
+{% block title %}My profile · {{ RESTAURANT_NAME }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="page-head"><div><h1>My profile</h1><p>Your customer account, visits, spending and rewards.</p></div></div>
+  <div class="kpis">
+    <div class="kpi"><b>#{{ customer.pk }}</b><span>Customer ID</span></div>
+    <div class="kpi"><b>{{ visits }}</b><span>Paid visits</span></div>
+    <div class="kpi"><b>{{ CUR }}{{ spend|floatformat:2 }}</b><span>Total spending</span></div>
+    <div class="kpi"><b>{{ account.points }}</b><span>Loyalty points</span></div>
+  </div>
+  <div class="panel" style="margin-top:20px"><h3>Customer QR code</h3><img src="{% url 'customer_qr' %}" alt="Customer ID QR code" width="180" height="180"><p class="help">This QR identifies your customer account. It is not an exit authorization pass.</p></div>
+  <div class="panel" style="margin-top:20px"><h3>Profile details</h3>
+    <p><b>Name:</b> {{ customer.full_name }}</p><p><b>Phone:</b> {{ customer.phone_number|default:"Not added" }}</p><p><b>Email:</b> {{ customer.email|default:"Not added" }}</p>
+  </div>
+  <div class="panel" style="margin-top:20px"><h3>Order and payment history</h3>
+    <div class="table-scroll"><table class="t"><thead><tr><th>Order</th><th>Date</th><th>Status</th><th>Total</th><th>Exit pass</th></tr></thead><tbody>
+    {% for o in orders %}<tr><td>#{{ o.pk }}</td><td>{{ o.order_date|date:"d M Y, h:i A" }}</td><td>{{ o.get_status_display }}</td><td>{{ CUR }}{{ o.total_amount }}</td>
+      <td>{% if o.status == 'paid' %}<a href="{% url 'exit_pass_qr' o.pk %}" target="_blank">View exit QR</a>{% else %}—{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="5">No orders yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+  <div class="panel" style="margin-top:20px"><h3>Share feedback</h3>
+    <form method="post" action="{% url 'customer_feedback' %}">{% csrf_token %}
+      <div class="row two">
+        <div class="field"><label>Food rating (1–5)</label><input type="number" name="food_rating" min="1" max="5" value="5" required></div>
+        <div class="field"><label>Service rating (1–5)</label><input type="number" name="service_rating" min="1" max="5" value="5" required></div>
+        <div class="field"><label>Cleanliness rating (1–5)</label><input type="number" name="cleanliness_rating" min="1" max="5" value="5" required></div>
+      </div>
+      <div class="field"><label>Comments</label><textarea name="comment" rows="3" maxlength="1000" placeholder="Tell us about your experience"></textarea></div>
+      <button class="btn gold">Submit feedback</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

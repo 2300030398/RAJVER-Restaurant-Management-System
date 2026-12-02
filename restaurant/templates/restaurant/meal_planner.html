@@ -1,0 +1,22 @@
+{% extends "restaurant/base.html" %}
+{% block title %}Meal planner · {{ RESTAURANT_NAME }}{% endblock %}
+{% block content %}
+<div class="narrow">
+  <div class="page-head"><div><h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Plan my meal</h1><p>Tell us who's eating and what you like. AI builds a balanced order from today's menu.</p></div></div>
+  <div class="panel" data-recommender>
+    <form>
+      <div class="row two">
+        <div class="field"><label for="party">Guests</label><input id="party" name="party" type="number" min="1" max="20" value="2"></div>
+        <div class="field"><label for="budget">Budget per person ({{ CUR }})</label><input id="budget" name="budget" type="number" min="50" step="10" placeholder="Optional"></div>
+      </div>
+      <div class="field"><label>Diet</label><div class="chips">
+        <button type="button" class="chip" data-pref="diet:veg">Vegetarian</button><button type="button" class="chip" data-pref="diet:nonveg">Include non-veg</button></div></div>
+      <div class="field"><label>Spice</label><div class="chips">
+        <button type="button" class="chip" data-pref="spice:mild">Mild</button><button type="button" class="chip" data-pref="spice:hot">Spicy</button></div></div>
+      <div class="field"><label for="mood">Anything else?</label><input id="mood" name="mood" maxlength="200" placeholder="Birthday dinner, light lunch, creamy curries…"></div>
+      <button class="btn gold block" type="submit">Plan my meal</button>
+    </form>
+    <div data-picks aria-live="polite" style="margin-top:18px"></div>
+  </div>
+</div>
+{% endblock %}
